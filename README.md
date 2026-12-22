@@ -11,7 +11,7 @@ This is a prototype built on public data. It tests one indicator against one str
 - **Phase 1, Stage 1 (pre-registered; severity and persistence of stress):** sentiment did not help. Primary test: out-of-sample R² -0.058 (95% interval -0.221 to -0.029). See Phase 1 results.
 - **Phase 1, Stage 2a (pre-registered; excess bond premium):** no improvement in the primary test. Out-of-sample R² -0.029 (95% interval -0.103 to 0.025), inconclusive by the registered rule. See Stage 2a results.
 - **Phase 1, Stage 2b (pre-registered; excess bond premium and unemployment):** inconclusive. Out-of-sample R² 0.233 (95% interval -0.100 to 0.359); about 97% of the gain falls in 2020 and 2021. See Stage 2b results.
-- **Phase 1, Stage 2c (pre-registered; bank loan growth and unemployment):** not supported. Out-of-sample R² -0.079 (95% interval -0.143 to -0.031); loan growth made forecasts worse. See Stage 2c results.
+- **Phase 1, Stage 2c (pre-registered; bank loan growth and unemployment):** not supported. Out-of-sample R² -0.079 (95% interval -0.143 to -0.031); loan growth made forecasts worse. Excluding January 2020 to December 2021 the result is the same: -0.073 (95% interval -0.168 to -0.018). See Stage 2c results.
 - **Next:** repo and funding indicators and cross-border banking data, each registered before it is run.
 - **Author:** Robert (Roy) Aderinmola, https://www.linkedin.com/in/roy-aderinmola-1aa27944/. 
 
