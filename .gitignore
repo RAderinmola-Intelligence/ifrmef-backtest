@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
 .venv/
-data/raw/
+data/raw/*
+!data/raw/H8_B1020NCBCMG_monthly.csv
 .pytest_cache/
