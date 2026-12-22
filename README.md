@@ -168,7 +168,7 @@ Files: `outputs/stage2c_results_real.csv`, `stage2c_sensitivity_real.csv`, `stag
 
 
 ## Corrections
-**22 December 2026 (files and wording only; no model was re-run and no result changed).**
+**22 December 2026 (files and wording only; no result changed).** After these corrections, Phase 0 and Stages 1, 2a, 2b and 2c were re-run from the original raw files, and all 24 published results files were reproduced.
 - `data/raw/H8_B1020NCBCMG_monthly.csv` had been saved tab-separated with trailing zeros removed, so `stage2c.py` could not read it and it did not match its registered checksum. It is restored to the registered file (SHA-256 `65c9a718…f813ac`). The values are the same.
 - `outputs/stage1_clark_west_exploratory.csv` had been replaced by a copy of the code. The original results file is restored from commit `fd21cd7`.
 - The Stage 2c status line now gives the result excluding January 2020 to December 2021, as section 6 of its registration requires. It was already reported in the Stage 2c section.
