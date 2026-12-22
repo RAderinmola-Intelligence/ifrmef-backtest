@@ -4,7 +4,7 @@ A small, reproducible back-test of one question behind early-warning analytics f
 
 > Does consumer sentiment add **out-of-sample** information for warning of the onset of financial stress, beyond what the stress index itself already shows?
 
-This is a prototype built on public data. It tests one indicator against one stress measure. It is not a claim that any framework works.
+This is a prototype built on public data. Each stage tests one indicator against one outcome. It is not a claim that any framework works.
 
 ## Status at a glance
 - **Phase 0 (onset of stress):** no evidence that consumer sentiment helps; low power. See Results.
@@ -27,7 +27,7 @@ Official data used to monitor financial risk are often reported with a lag. For 
 | Target | Stress index exceeds the threshold in any of the next `H` months (default `H=3`, threshold `1.0`) |
 | Model A | Logistic regression on current stress level and its 3-month change |
 | Model B | Model A plus sentiment z-score (10-year rolling) and 3-month change in sentiment |
-| Validation | Expanding window. Each year's forecasts use only models fit on data whose outcome window had closed before that year |
+| Validation | Expanding window. Each year's forecasts use only models fit on data whose outcome window had closed by January of that year |
 | Metric | Out-of-sample AUC (A vs B), Brier score, and a block-bootstrap 95% interval for the AUC difference |
 
 The threshold, horizon and series are command-line options. Report the base rate and number of onset events with any result.
@@ -167,18 +167,26 @@ What this shows, in plain terms:
 Files: `outputs/stage2c_results_real.csv`, `stage2c_sensitivity_real.csv`, `stage2c_leave_one_episode_out_real.csv`, `stage2c_episodes_real.csv`, `stage2c_primary_forecasts_real.csv`, `stage2c_primary_real.png`, `stage2c_correlation_real.csv`, `stage2c_run_log.txt`.
 
 
+## Corrections
+**22 December 2026 (files and wording only; no model was re-run and no result changed).**
+- `data/raw/H8_B1020NCBCMG_monthly.csv` had been saved tab-separated with trailing zeros removed, so `stage2c.py` could not read it and it did not match its registered checksum. It is restored to the registered file (SHA-256 `65c9a718…f813ac`). The values are the same.
+- `outputs/stage1_clark_west_exploratory.csv` had been replaced by a copy of the code. The original results file is restored from commit `fd21cd7`.
+- The Stage 2c status line now gives the result excluding January 2020 to December 2021, as section 6 of its registration requires. It was already reported in the Stage 2c section.
+- The Phase 0 design table said training outcome windows closed before the forecast year. The Phase 0 code allows them to close in January of that year. The table now says so. Phase 1 uses the stricter rule.
+- In the results files, the column `last_outcome_month` holds the last month a forecast was made from, not the last month of its outcome window.
+
 ## What the tests cover
-The tests use synthetic data with a planted link, only to confirm that (1) features use no future information, (2) the pipeline runs end to end, and (3) it can detect a signal when one exists. Synthetic output is never a finding. The `--synthetic` flag is labeled accordingly.
+The tests use synthetic data with a planted link, only to confirm that (1) features use no future information, (2) the pipeline runs end to end, and (3) it can detect a signal when one exists. Tests that need a file not stored here are skipped until it is downloaded. Synthetic output is never a finding. The `--synthetic` flag is labeled accordingly.
 
 ## Limitations
 - Few stress episodes in the sample, so intervals will be wide. Treat any difference with caution.
 - Sentiment is a survey measure, not transaction or behavioral flow data. This tests the simplest version of the idea.
 - Results depend on the stress threshold and horizon. Check that conclusions hold across several settings before drawing any.
 - FRED serves current (revised) values, not what was known in real time. The St. Louis Fed notes that all data are subject to revision, and the Chicago Fed states that the history of the NFCI can change from week to week. Real-time vintages are archived in ALFRED, but for STLFSI4 they cover only recent years, so a full real-time test is not possible. Results use revised data and should be read as such.
-- One stress index and one sentiment series. No claim is made about cross-border transmission or interconnection.
+- Each stage tests one indicator in linear or logistic models on U.S. data. No claim is made about cross-border transmission or interconnection.
 
 ## Data
-Public series from the Federal Reserve Bank of St. Louis (FRED). Check each series' terms of use. Data are downloaded at run time and not redistributed here.
+Public series from the Federal Reserve Bank of St. Louis (FRED). Check each series' terms of use. Data are downloaded at run time or by hand and are not redistributed here, except the small Stage 2c loan-growth file described below.
 The excess bond premium file is not on FRED. Download it from the Federal Reserve Board at https://www.federalreserve.gov/econres/notes/feds-notes/ebp_csv.csv, save it as data/raw/ebp_csv.csv, and record the download date. The history of this file can be revised each month, so results depend on the download date.
 The Stage 2b series are on FRED: UNRATE (https://fred.stlouisfed.org/series/UNRATE) and USRECM (https://fred.stlouisfed.org/series/USRECM). Download each as CSV, save them as data/raw/UNRATE.csv and data/raw/USRECM.csv, and record the download date. UNRATE has one blank month (October 2025), which the code drops and does not fill.
 The Stage 2c series is Federal Reserve H.8 `B1020NCBCMG` (loans and leases in bank credit, all commercial banks, seasonally adjusted, annualized growth rate, break adjusted, monthly). It was extracted unchanged from the Federal Reserve Data Download Program XML package (H.8, downloaded 24 November 2026) and is stored in this repository as `data/raw/H8_B1020NCBCMG_monthly.csv` (columns `month`, `loans_growth`). The XML package itself is about 80 MB and is not stored here. Its checksum and the checksum of the extracted file are in `PREREGISTRATION_STAGE2C.md`. The Federal Reserve revises this series, so results depend on the download date.
