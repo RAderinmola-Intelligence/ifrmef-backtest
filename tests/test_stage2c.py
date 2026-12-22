@@ -102,13 +102,22 @@ def test_extracted_series_equals_the_series_in_the_downloaded_zip():
     pd.testing.assert_series_equal(csv, xml.rename("g").asfreq("MS"), check_freq=False, check_names=False)
 
 
-def test_real_data_shapes():
-    if not (RAW / "H8_B1020NCBCMG_monthly.csv").exists():
-        pytest.skip("real data not present")
+def _need(*names):
+    missing = [n for n in names if not (RAW / n).exists()]
+    if missing:
+        pytest.skip("not present in data/raw: " + ", ".join(missing))
+
+
+def test_loan_growth_file_shape():
+    """This file is stored in the repository, so this test always runs."""
     g = s3.load_loan_growth()
     assert g.index[0] == pd.Timestamp("1947-02-01") and g.index[-1] == pd.Timestamp("2026-10-01")
     assert g.isna().sum() == 0
     assert len(g[g.index >= "1973-01-01"]) == 646
+
+
+def test_unemployment_and_recession_file_shapes():
+    _need("UNRATE.csv", "USRECM.csv")
     u = s3.load_unrate()
     assert list(u[u.isna()].index) == [pd.Timestamp("2025-10-01")]
     eps = s3.load_recession_episodes()
@@ -118,8 +127,7 @@ def test_real_data_shapes():
 
 
 def test_expected_first_forecasts_from_dates_alone():
-    if not (RAW / "H8_B1020NCBCMG_monthly.csv").exists():
-        pytest.skip("real data not present")
+    _need("UNRATE.csv")
     u, g = s3.load_unrate(), s3.load_loan_growth()
     feat = s3.build_features(u, g)
     first = {}
